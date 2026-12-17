@@ -1,0 +1,4 @@
+function detect(){for(var r=["android:compileSdkVersion","android:minSdkVersion","android:targetSdkVersion"],e=0;e<r.length;e++){var n=X.getAndroidManifestRecord(r[e])
+if(/^\s*\+?[0-9]+\s*$/.test(n)){var d=parseInt(n,10)
+if(1<=d&&d<=40){sVersion="API "+n,bDetected=1
+break}}}return result()}meta("tool","Android SDK")

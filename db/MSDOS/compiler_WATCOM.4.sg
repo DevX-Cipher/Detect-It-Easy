@@ -4,6 +4,20 @@
 meta("compiler", "WATCOM C");
 
 function detect() {
+    var nEntry = MSDOS.getEntryPointOffset();
+    var nRemaining = MSDOS.getSize() - nEntry;
+    // FORTRAN 77 links the same Open Watcom entry routines and adds its own error-message dictionary.
+    if (nEntry >= 0 && nRemaining > 0 &&
+        MSDOS.findString(nEntry, Math.min(0x300, nRemaining), "Open Watcom C/C++16 Run-Time system.") !== -1 &&
+        MSDOS.findSignature(nEntry, Math.min(0x40000, nRemaining),
+            "'input/output'08'requires'09'statement'13'FORTRAN 77 standard'06'access'08'argument'") !== -1) {
+        sName = "Open Watcom FORTRAN 77";
+        sLang = "Fortran";
+        sOptions = "16-bit DOS runtime";
+        bDetected = true;
+        return result();
+    }
+
     if (MSDOS.compareEP("E9....'WATCOM C'")) {
         bDetected = true;
     } else if (MSDOS.isSignaturePresent(0, Math.min(2048, MSDOS.getSize()), "'WATCOM C'")) {
@@ -51,9 +65,29 @@ function detect() {
         sName = "Open Watcom C/C++16";
         sVersion = "2.0";
         bDetected = true;
+    } else {
+        var nEP = MSDOS.getEntryPointOffset();
+        if (nEP >= 0 && nEP < MSDOS.getSize()) {
+            var nScan = Math.min(0x300, MSDOS.getSize() - nEP);
+            var nOff = MSDOS.findString(nEP, nScan, "Open Watcom");
+            if (nOff !== -1) {
+                sName = "Open Watcom C/C++";
+                var nYr = MSDOS.findString(nOff, Math.min(128, MSDOS.getSize() - nOff), " 2002-");
+                sVersion = (nYr !== -1) ? MSDOS.read_ansiString(nYr + 6, 4) : "2002";
+                bDetected = true;
+            } else {
+                nOff = MSDOS.findString(nEP, nScan, "WATCOM");
+                if (nOff !== -1) {
+                    sName = "Watcom C/C++";
+                    var nYr = MSDOS.findString(nOff, Math.min(128, MSDOS.getSize() - nOff), ". 1988-");
+                    sVersion = (nYr !== -1) ? MSDOS.read_ansiString(nYr + 7, 4) : "1988";
+                    bDetected = true;
+                }
+            }
+        }
     }
 
-    sLang = sName.indexOf("C++") !== -1 ? "C" : "C++";
+    sLang = (sName.indexOf("C/C++") !== -1) ? "C/C++" : (sName.indexOf("C++") !== -1 ? "C++" : "C");
 
     return result();
 }

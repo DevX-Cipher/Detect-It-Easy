@@ -1,0 +1,13 @@
+// Detect It Easy: detection rule file
+// Author: horsicq <horsicq@gmail.com>
+// Reference (SpecAbstract nfd_jar.cpp:123-129, 147-157)
+
+meta("tool", "JetBrains");
+
+function detect() {
+    if (jarCachedManifestRecord("Created-By").indexOf("(JetBrains s.r.o)") != -1) {
+        bDetected = true;
+    }
+
+    return result();
+}

@@ -1309,7 +1309,7 @@ function scanForObfuscations_NET() {
 
     const protectorsLabelsToRemove = [ // Protectors with these names will be removed from results
         "SafeNet Sentinel LDK .NET",
-        "Xenocode Postbuild",
+        "Xenocode",
         "Smart Assembly",
         "Dotfuscator",
         "Babel .NET",
@@ -3123,7 +3123,7 @@ function scanForPackersAndCryptors_NET_and_Native() { // For .NET and Native app
         ["Safengine Shielden", null, ".sedat"],                                                            // https://safengine.com/downloads/get-demo
         ["Inquartos Obfuscator", null, ".inq"],                                                            // http://www.vbnet.ru/forum/show.aspx?id=175877
         ["WinUPack", null, [".ByDwing", ".Upack"]],                                                        // https://www.softpedia.com/get/PORTABLE-SOFTWARE/Compression-Tools/Windows-Portable-Applications-Portable-WinUpack.shtml
-        ["Xenocode Postbuild", null, ".xcpad"],                                                            // https://download.cnet.com/xenocode-postbuild/3000-10250_4-10506240.html
+        ["Xenocode", null, ".xcpad"],                                                            // https://download.cnet.com/xenocode-postbuild/3000-10250_4-10506240.html
         ["Denuvo", null, [/^\.[ex](?:code|text)$/, /^(?:\.)?v(?:3[5-9]|40)$/, ".xtls", ".arch", ".ooa"]],  // https://en.wikipedia.org/wiki/Denuvo
         ["SteamStub", null, ".bind"],                                                                      // https://gameindustry.eu/blog/steamstub-drm/
         ["Huan", null, ".huan"],                                                                           // https://github.com/frkngksl/Huan
@@ -3163,8 +3163,11 @@ function scanForPackersAndCryptors_NET_and_Native() { // For .NET and Native app
         ["pinkie-pie", "0.4", ".kucd"],                                                                    // https://github.com/senko37/pe-packer
         ["Packman", "1.X", ".PACKMAN"],                                                                    // https://packmanpacker.sourceforge.net/
         ["BinstyShield", null, ".binshld"],                                                                // https://github.com/connorjaydunn/BinaryShield
+        ["Whale", null, ".whale"],
         ["WProtect", null, ".WProtec"],                                                                    // https://github.com/xiaoweime/WProtect
         ["UPX-Patcher", null, [".dosx", ".fish"]],                                                         // https://github.com/DosX-dev/UPX-Patcher
+        ["USSR", null, ".USSR"],
+        ["ExeSax", "0.9.1", ".ExeSax"],                                                                   
         ["ExeSafeGuard", "1.0", ".sg"],                                                                    // https://github.com/DosX-dev/ExeSafeGuard-archived
         ["Ahri", null, ".ahri"],                                                                           // https://github.com/aaaddress1/Ahri
         ["PE64shell", null, ".coleak"],                                                                    // https://github.com/coleak2021/PE64shell
@@ -3178,7 +3181,9 @@ function scanForPackersAndCryptors_NET_and_Native() { // For .NET and Native app
         ["Crinkler", null, "lz32.dll"],
         ["Crunch", "2.0", "BitArts"],
         ["CrypToCrack", null, ".ccp3p"],
+        ["Deniskain3D", null, ".prot"],
         ["DxPack", "1.0", ["coderpub", ".reloc1"]],
+        ["ElevenPack", null, /^\.el(?:dat|pk|st)$/],
         ["ExE Pack", "1.0-1.2", "!EPack"],
         ["FishPE Shield", null, ".FishPE"],
         ["FishPE", null, ".FISHPEP"],
@@ -3198,9 +3203,12 @@ function scanForPackersAndCryptors_NET_and_Native() { // For .NET and Native app
         ["ORiEN", "2.XX", ".loader"],
         ["SC Pack", null, ".scpack"],
         ["SVK Protector", null, ["SVKP", /\.svkp(?: )?/]],
+        ["Squre", null, /^\.(sqinit|sqpre|sqimp|sqvm)$/],
         ["SafeNet", null, /^\.AKS[1-3]$/],
+        ["Srungo", null, ".bigdick"],
         ["Shrinker", null, ".shrink1"],
         ["Simple Pack", null, ".spack"],
+        ["Srungo", null, "bigdick"],
         ["Software Compress", null, "SoftComp"],
         ["VCL", null, ".vcl"],
         ["VirtualizeProtect", null, "VProtect"],
@@ -3210,12 +3218,14 @@ function scanForPackersAndCryptors_NET_and_Native() { // For .NET and Native app
         ["nPack", null, ".nPack"],
         ["yzPack", null, ".yzpack2"],
         ["NeoLite", null, ".neolit"],
+        ["Nexus Packer", null, [".nxs3", /^\.(nxsAA|nxsAB|nxsAC)$/]],
         ["bambam", null, ".bedrock"],
         ["WibuKey", null, ".wibu"],
         ["RPCrypt", null, /^(?:\.)?R(Cryptor|PCrypt)$/],
         ["ExE Pack", null, ["!EPack", ".!ep"]],
         ["AZProtect 0001", null, "AZPR0001"],
         ["XPack", null, /^\.XPack(?:0)?$/],
+        ["xxPack", null, ".vxin"],
         ["KByS", null, ".shoooo"],
         ["HyperTech Crackproof", null, "peC"],
         ["Byfron", null, /^\.byfron(?:1)?$/],
@@ -3240,16 +3250,22 @@ function scanForPackersAndCryptors_NET_and_Native() { // For .NET and Native app
         ["Fish PE", "1.2-1.4", ".PEDATA"],
         ["NoobyProtect (Safengine)", null, "SE"],
         ["KeySec", null, ".ksec"],
+        ["Lucky", null, [".lucky0", ".lucky1"]],
         ["Lumy", null, ".lumy"],
+        ["LvHa", null, ".lvha"],
         ["TomatoX", null, ".tomato"],
         ["PwdProtect", null, ".pwdprot"],
         ["ID Application", null, /^\.Prt(?:1)?$/],
         ["PETetris", null, "PETETRIS"],
+        ["CallObfuscator", null, ".cobf"],
         ["VCasm-Protector", null, "vcasm"],
+        ["es3n1n/obfuscator", null, ".s_code"],
         ["Pandora Obfuscator", null, ".pandora"],
+        ["Perses", null, ".perses"],
         ["SafeGuard", null, /^\.safe[0-9]$/],
         ["SexCrypt", null, ".sex"],
         ["PEBizo", null, ".pebizo"],
+        ["PE-exe password protector", null, "SMT//SMF"],
         ["BlackMirror", null, /^\.bl(?:a)?ck$/],
         ["FUD Cryptor", null, ".fud"],
         ["Anskya NTPacker", null, "Anskya"],
@@ -3276,7 +3292,8 @@ function scanForPackersAndCryptors_NET_and_Native() { // For .NET and Native app
         ["TTProtect", null, ".TTP"],
         ["Xtreme-Protector", null, "CODE    "],
         ["Soft Defender", null, /^SDP[CDI]$/],
-        ["pepack's Protect", null, "okpack"]
+        ["pepack's Protect", null, "okpack"],
+        ["IIDKing", null, ".IIDKing"]
     ];
 
     const sectionNamesValidatingResult = validateSectionNames(dbCollectionOfSectionNamesDict.concat(

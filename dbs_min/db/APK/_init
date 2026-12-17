@@ -1,3 +1,12 @@
-var File=APK,X=APK,APK_isArchiveRecordPresent=APK.isArchiveRecordPresent,APK_archiveRecordSearchResults={}
-APK.isArchiveRecordPresent=function(e){var r="$"+e
-return void 0===APK_archiveRecordSearchResults[r]&&(APK_archiveRecordSearchResults[r]=APK_isArchiveRecordPresent(e)),APK_archiveRecordSearchResults[r]}
+var File=APK,X=APK,APK_isArchiveRecordPresent=(oDuplicateResultThresholds.tool=10,APK.isArchiveRecordPresent),APK_archiveRecordSearchResults={},APK_archiveRecordExpResults=(APK.isArchiveRecordPresent=function(e){var r="$"+e
+return void 0===APK_archiveRecordSearchResults[r]&&(APK_archiveRecordSearchResults[r]=APK_isArchiveRecordPresent(e)),APK_archiveRecordSearchResults[r]},{})
+function APK_isRecordExp(e){var r="$"+e
+return void 0===APK_archiveRecordExpResults[r]&&(APK_archiveRecordExpResults[r]=APK.isArchiveRecordPresentExp(e)),APK_archiveRecordExpResults[r]}function APK_countRecordExp(e){for(var r=0,c=0;c<e.length;c++)APK_isRecordExp(e[c])&&r++
+return r}function APK_countRawString(e,r,c){for(var t=APK.getSize(),i=0,a=0;a<r&&i<t;){var _=APK.findString(i,t-i,e)
+if(_<0)break
+void 0!==c&&!c(_)||a++,i=_+1}return a}var APK_NFD_hasNativeIO="function"==typeof APK.readArchiveMember&&"function"==typeof APK.readArchiveMemberPart&&"function"==typeof APK.inflateRaw&&"function"==typeof APK.getSigningBlockIDs,APK_NFD_cache={}
+function APK_NFD_getSigBlockIDs(){return void 0===APK_NFD_cache.sigIDs&&(APK_NFD_cache.sigIDs=APK_NFD_hasNativeIO?APK.getSigningBlockIDs():APK_NFD_legacyGetSigBlockIDs()),APK_NFD_cache.sigIDs}function APK_NFD_inflate(e,r,c){return APK_NFD_hasNativeIO?APK.inflateRaw(e,r,!!c):APK_NFD_legacyInflate(e,r,c)}function APK_NFD_readMember(e,r){var c="member$"+r+"$"+e
+return void 0===APK_NFD_cache[c]&&(APK_NFD_cache[c]=APK_NFD_hasNativeIO?APK.readArchiveMember(e,r):APK_NFD_legacyReadMember(e,r)),APK_NFD_cache[c]}function APK_NFD_readMemberPart(e,r,c){return APK_NFD_hasNativeIO?APK.readArchiveMemberPart(e,r,c):APK_NFD_legacyReadMemberPart(e,r,c)}function APK_NFD_isSigBlockIDPresent(e){for(var r=APK_NFD_getSigBlockIDs(),c=0;c<r.length;c++)if(r[c]==e)return!0
+return!1}function APK_NFD_readMemberPrefix(e,r){return!(r<1||65536<r||r!=Math.floor(r))&&(e=APK_NFD_readMemberPart(e,r,65536))&&e.length==r?e:null}function APK_NFD_readMemberText(e,r){var c=APK_NFD_readMember(e,r),t=""
+if(c)for(var i=0;i<c.length&&0!=c[i];i++)t+=String.fromCharCode(255&c[i])
+return t}APK_NFD_hasNativeIO||includeScript("_apk_legacy")

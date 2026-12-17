@@ -1,0 +1,16 @@
+// Detect It Easy: detection rule file
+// Author: horsicq <horsicq@gmail.com>
+// Reference (SpecAbstract nfd_jar.cpp:76-82, 147-157)
+
+meta("tool", "IBM JDK");
+
+function detect() {
+    if (jarCachedManifestRecord("Created-By").indexOf("(IBM Corporation)") != -1) {
+        bDetected = true;
+    }
+
+    // NFD derives "Language: Java" from this tool (nfd_binary.cpp getLanguage).
+    sLang = "Java";
+
+    return result();
+}

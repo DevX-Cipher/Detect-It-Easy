@@ -1,0 +1,13 @@
+// Detect It Easy: detection rule file
+// Author: horsicq <horsicq@gmail.com>
+// Reference (SpecAbstract nfd_jar.cpp:139-145, 147-157)
+
+meta("tool", "BEA WebLogic");
+
+function detect() {
+    if (jarCachedManifestRecord("Created-By").indexOf("(BEA Systems, Inc.)") != -1) {
+        bDetected = true;
+    }
+
+    return result();
+}

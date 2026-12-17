@@ -1,0 +1,13 @@
+// Detect It Easy: detection rule file
+// Author: horsicq <horsicq@gmail.com>
+// Reference (SpecAbstract modules/nfd_binary.cpp:2261)
+
+meta("format", "Android ARSC");
+
+function detect() {
+    if (Binary.getSize() >= 8 && Binary.compare("02000C00")) {
+        bDetected = true;
+    }
+
+    return result();
+}

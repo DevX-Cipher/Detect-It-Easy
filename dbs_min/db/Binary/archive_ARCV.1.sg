@@ -1,0 +1,11 @@
+function detect(){var r=X.Sz()
+if(!(r<64)&&X.c("'ARCV'")){var i=X.U16(4,_LE)
+if(256===i||272===i){var a=X.U8(12),n=X.U16(6,_LE),e=13+a
+if(!(0===a||240<a||n!==e+34||r<n+16)&&X.c("'CHNK'",n)){var t=X.U32(e,_LE),_=X.U32(e+4,_LE),u=X.U16(n+6,_LE),y=X.U32(n+12,_LE)
+if(!(0===t||1073741824<t||0===_||1073741824<_||u<16||4096<u)){t=X.U8(13)
+if(!(t<32||127===t)){t=n+u+y
+if(y!==_||r<t){if(272!==i||16!==u||0===y||X.U16(n+4,_LE)!==i||X.U32(e+30,_LE)!==n||64!==X.U32(8,_LE)||!/^[a-z0-9_][a-z0-9_.-]*$/.test(X.getString(13,a)))return result()
+e=X.U32(n+8,_LE)
+if(1===e&&y<_&&t===r)sOptions="Spanned member"
+else{if(!(0===e&&y===_&&n+u<r&&r<t))return result()
+sOptions="Truncated member"}}sVersion=256===i?"1.00":"1.10",bDetected=1}}}}}return result()}meta("archive","ARCV")

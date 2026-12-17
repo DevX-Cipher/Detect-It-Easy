@@ -1,0 +1,49 @@
+// Detect It Easy: detection rule file
+// Author: horsicq <horsicq@gmail.com>
+// Reference (SpecAbstract nfd_elf.cpp:914-949; nfd_binary.cpp:2130-2148; Formats xelf.cpp:4453-4495)
+
+meta("debug data", "NFD");
+
+function detect() {
+    var b64 = APKiD_isElf64(),
+        nSection = ELF.getSectionNumber(".symtab");
+
+    // ELF symbol entries have fixed sizes. Count complete entries in the
+    // declared section, including the required null entry and STT_NOTYPE.
+    if (nSection != -1) {
+        var nOffset = ELF.getSectionFileOffset(nSection),
+            nSectionSize = ELF.getSectionFileSize(nSection),
+            nFileSize = ELF.getSize(),
+            nEntrySize = b64 ? 24 : 16;
+        if (nOffset > 0 && nOffset <= nFileSize && nSectionSize >= 0) {
+            var nCount = Math.floor(Math.min(nSectionSize, nFileSize - nOffset) / nEntrySize);
+            _setResult("debug data", "Symbol Table", "", ELF.getSectionName(nSection) + ", " + nCount + " symbols");
+        }
+    }
+
+    if (ELF.isSectionNamePresent(".stab") && ELF.isSectionNamePresent(".stabstr")) {
+        _setResult("debug data", "STABS Debug Info", "", "");
+    }
+
+    // DWARF: signed 16-bit version at offset 4 of .debug_info, accepted when 0..7.
+    var nDebug = ELF.getSectionNumber(".debug_info");
+
+    if (nDebug != -1) {
+        var nDebugOffset = ELF.getSectionFileOffset(nDebug),
+            nDebugSize = ELF.getSectionFileSize(nDebug);
+
+        if ((nDebugOffset > 0) && (nDebugSize > 8)) {
+            var nVersion = ELF.readWord(nDebugOffset + 4); // NFD reads it little-endian
+
+            if (nVersion > 0x7FFF) {
+                nVersion -= 0x10000;
+            }
+
+            if ((nVersion >= 0) && (nVersion <= 7)) {
+                _setResult("debug data", "DWARF Debug Info", nVersion + ".0", "");
+            }
+        }
+    }
+
+    return result();
+}

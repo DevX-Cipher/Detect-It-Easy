@@ -1,0 +1,13 @@
+// Detect It Easy: detection rule file
+// Author: horsicq <horsicq@gmail.com>
+// Reference (SpecAbstract modules/nfd_binary.cpp:2260)
+
+meta("format", "Android XML");
+
+function detect() {
+    if (Binary.getSize() >= 8 && Binary.compare("03000800")) {
+        bDetected = true;
+    }
+
+    return result();
+}

@@ -986,3 +986,12 @@ For convenience, shorter method names are available:
 - `X.fStr(a, b, c)` = `File.findString(a, b, c)`
 - `X.c(a, b)` = `File.compare(a, b)`
 - `X.BA(a, b, c)` = `File.readBytes(a, b, c)`
+
+
+**`QString getXmlFields(QString namespaceUri, QString parentPath, QString fields)`** reads selected direct child text fields from the whole XML file and returns a JSON object string. `parentPath` contains slash-separated local element names and `fields` is a comma-separated list. All path elements and selected fields must use the supplied namespace URI. It returns an empty string on malformed or unsupported input. Input is limited to 4 MiB and DTDs are rejected.
+
+
+**`QString getFamiStudioFields()`** returns a JSON object with the project name (`title`), author and copyright from a supported FamiStudio project, or an empty string on unsupported or malformed input. Compressed and expanded data are limited to 4 MiB. The name describes the project, which can contain several songs.
+
+
+**`QString getJazz2Fields()`** returns supported MUSE/J2B title and playback fields as JSON, or an empty string for invalid or unsupported input. Compressed and expanded data are each limited to 4 MiB.

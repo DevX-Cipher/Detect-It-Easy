@@ -1,0 +1,115 @@
+// Detect It Easy: detection rule file
+// Authors: Kaens TG@kaens, hypn0 <hypn0@mail.ru>
+// Format ID: RURURU_S98
+
+meta("audio", "");
+
+function detect() {
+    if (!audioModule.eligible(2)) return false;
+    var nv, dev, i = 0,
+        p = 0,
+        clk, dt, bad;
+    var a = "",
+        c = "",
+        s, g, ti, y, pk;
+    var ptags, bUTF8, tags, tagl, tag, t = 0;
+
+    if (X.Sz() > 0x20 && /S98[0-3]/.test(X.SA(0, 4)) &&
+        X.U32(4) <= 0x20 && !X.U32(0xC) &&
+        (!X.U32(0x10) || isWithin(X.U32(0x10), 0x20, 0x800000)) &&
+        X.U32(0x14) < 0x20000 &&
+        (!X.U32(0x18) || isWithin(X.U32(0x18), X.U32(0x14),
+        0x800000)) //the highest loop point I saw is 2FB39Ah @ "Snatcher/47 staffroll2.s98"
+        &&
+        X.U32(0x1C) <= 0x40) {
+        audioModule.headerGroup = 2;
+        //ref https://www.purose.net/befis/download/lib/t98/ins98131s.zip / s98spec1.txt
+        // & http://www.purose.net/befis/download/kmp/old/s98spec2.txt
+        // & https://github.com/rururutan/s98spec3/blob/master/s98spec3-ja.txt
+        sName = "Ru³'s S98 chiptune (.S98)";
+        bDetected = 1;
+        nv = X.U8(3) - 0x30;
+        sVersion = 'v' + nv;
+        dev = X.U32(0x1C);
+        if (!dev || (nv >= 2 && !X.U32(0x20))) sVersion += '#OPNA(YM2608)@7.6MHz';
+        else
+            for (i = 0, p = 0x20; i < dev && X.U32(p); i++, p += 0x10) {
+                clk = (X.U32(p + 4) / 0x100000).toFixed(1) + 'MHz';
+                if ((dt = X.U32(p)) > 16) sVersion += '#unk@' + clk;
+                else sVersion += '#' + ['',
+                    'PSG(YM2149)', 'OPN(YM2203)', 'OPN2(YM2612)', 'OPNA(YM2608)', 'OPM(Y2151)',
+                    'OPLL(YM2413)', 'OPL(YM3526)', 'OPL2(YM3812)', 'OPL3(YMF262)',
+                    'unk0A', 'unk0B', 'unk0C', 'unk0D', 'unk0E', 'PSG(AY-3-8910)', 'DCSG(SN76489)'
+                ][dt] + '@' + clk
+            }
+        bad = '';
+        if (X.U32(0x14) > X.Sz() || X.U32(0x18) > X.Sz()) bad += '!short';
+        if (X.U32(0x10) > X.Sz() - 7) bad += '!badmetadata';
+        if (bad.length) sVersion += '/malformed' + bad;
+        if (X.isVerbose()) {
+            a = c = s = g = ti = y = '';
+            switch (nv) {
+                case 0:
+                case 1:
+                case 2:
+                    p = X.U32(0x10);
+                    if (p > 0)
+                        sOptionT(X.SC(p, 0x40, 'Shift_JIS').replace('\\', '￥'));
+                    pk = X.U32(0x0C);
+                    if (pk) {
+                        sVersion += ' compressed';
+                        sOption(
+                            "Please send this file over Telegram to @kaens, the detection author! It's unique and needs research")
+                    }
+                    break;
+                case 3:
+                    ptags = X.U32(0x10);
+                    if (ptags > 6 && X.c("'[S98]'", ptags)) {
+                        ptags += 5;
+                        bUTF8 = X.c("EFBBBF", ptags);
+                        var textStart = ptags + (bUTF8 ? 3 : 0);
+                        var tagBytes = Math.min(X.Sz() - textStart, 4096);
+                        tags = X.SC(textStart, tagBytes, bUTF8 ? 'UTF8' : 'Shift_JIS');
+                        if (tagBytes < X.Sz() - textStart) {
+                            var lastLine = tags.lastIndexOf('\n');
+                            tags = lastLine >= 0 ? tags.slice(0, lastLine + 1) : '';
+                        }
+                        var genre = '', copyright = '', ripper = '';
+                        tagl = tags.split('\n');
+                        for (i = 0; i < tagl.length; i++) {
+                            var equals = tagl[i].indexOf('=');
+                            if (equals < 0) continue;
+                            var key = tagl[i].slice(0, equals).trim().toLowerCase();
+                            var value = tagl[i].slice(equals + 1).trim();
+                            switch (key) {
+                                case 'title': case 'ｔｉｔｌｅ': ti = value; break;
+                                case 'game': case 'ｇａｍｅ': g = value; break;
+                                case 'system': case 'ｓｙｓｔｅｍ': s = value; break;
+                                case 'artist': case 'ａｒｔｉｓｔ': a = value; break;
+                                case 'year': case 'ｙｅａｒ': y = value; break;
+                                case 'genre': case 'ｇｅｎｒｅ': genre = value; break;
+                                case 'copyright': case 'ｃｏｐｙｒｉｇｈｔ': copyright = value; break;
+                                case 's98by': case 'ｓ９８ｂｙ': ripper = value; break;
+                                case 'comment': case 'ｃｏｍｍｅｎｔ': c = value; break;
+                            }
+                        }
+                        sOptionT(ti, 'title: ');
+                        sOptionT(a, 'by: ');
+                        sOptionT(y, 'year: ');
+                        sOptionT(g, 'game: ');
+                        sOptionT(s, 'system: ');
+                        sOptionT(genre, 'genre: ');
+                        sOptionT(copyright, 'copyright: ');
+                        sOptionT(ripper, 'ripper: ');
+                        sOptionT(c, 'comment: ');
+                        if (ptags > 6 && X.c("'[S98]'", ptags - 5) && (t = X.fSig(ptags, 0x300, "00")) > -1)
+                            sOption(outSz(t + 1), 'sz:')
+                        break
+                    } //if correct tag
+                    else if (ptags > 6)
+                        t = X.SC(ptags, 0x40, 'Shift_JIS').replace('\\', '￥') //if it's some text—shouldn't happen in v3
+            } //switch nv
+        } //isVerbose
+    }
+    return audioModule.finish();
+}
